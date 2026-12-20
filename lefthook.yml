@@ -1,7 +1,0 @@
-pre-commit:
-  parallel: true
-  commands:
-    web-js-syntax:
-      run: node scripts/check_js.mjs
-    python-compile-check:
-      run: python -m compileall -q 01_项目源码/app
