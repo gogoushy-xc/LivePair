@@ -288,17 +288,20 @@ function renderPhotos() {
     body.innerHTML = `<div class="photo-grid" id="photoGridEl">` + d.items.map(it => {
       const sel = state.photoSelected.has(it.id);
       const cat = getPhotoCat(it.label);
+      const isUnconf = it.label === 'unconfirmed';
+      const srcTag = it.source === 'exif' ? 'EXIF' : (it.source === 'rule' ? '规则' : (it.source === 'ai' ? 'AI' : (it.source === 'manual' ? '手动' : (isUnconf ? '待确认' : ''))));
       return `
-        <div class="p-card ${sel ? 'selected' : ''}" data-photo-id="${it.id}">
+        <div class="p-card ${sel ? 'selected' : ''} ${isUnconf ? 'is-unconfirmed' : ''}" data-photo-id="${it.id}">
           <div class="p-img">
             <img class="thumb-img" src="${thumbUrl(it.id)}" decoding="async" alt="" draggable="false">
             <div class="p-check" data-check-id="${it.id}">✓</div>
+            ${srcTag ? `<span class="p-src-pill ${isUnconf ? 'warn' : ''}">${esc(srcTag)}</span>` : ''}
           </div>
           <div class="p-body">
             <div class="p-name" title="${esc(it.name)}">${esc(it.name)}</div>
             <div class="p-why">
-              <span class="p-cat-inline">
-                <span class="cat-dot" style="background:${esc(cat.color || '#666B75')};width:6px;height:6px"></span>
+              <span class="p-cat-inline ${isUnconf ? 'is-warn' : ''}">
+                <span class="cat-dot" style="background:${isUnconf ? 'var(--warm)' : esc(cat.color || '#8D9380')};width:6px;height:6px"></span>
                 ${esc(it.label_name || cat.name)}
               </span>
               <span class="p-size-inline">${esc(it.size_text || '')}</span>

@@ -338,7 +338,7 @@ class TestWebAPI(unittest.TestCase):
         code, hdrs, raw_html = self._req("GET", f"/?token={self.token}")
         self.assertEqual(code, 200)
         html = raw_html.decode("utf-8")
-        self.assertIn("照片整理 LP", html)
+        self.assertIn("归帧 LivePair", html)
         set_cookie = hdrs.get("Set-Cookie") or ""
         self.assertIn(f"lp_token={self.token}", set_cookie)
 

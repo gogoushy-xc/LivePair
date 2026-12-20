@@ -144,7 +144,7 @@ function updateDupDock() {
   const btn = document.getElementById('dupExecBtn');
   btn.disabled = n === 0;
   btn.textContent = n ? `${actLabel}（${n} 组）` : actLabel;
-  btn.className = act === 'delete' ? 'batch-chip danger' : 'batch-chip primary';
+  btn.className = act === 'delete' ? 'batch-chip danger' : 'batch-chip danger-soft';
   const ids = state.dupData.all_ids || [];
   document.getElementById('dupAllBtn').textContent =
     ids.length && ids.every(id => state.dupSelected.has(id)) ? '取消全选' : `全选当前 ${fmtNum(ids.length)} 组`;

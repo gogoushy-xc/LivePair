@@ -313,7 +313,7 @@ def run_desktop(argv: list[str] | None = None,
                     width=1360,
                     height=880,
                     min_size=(1060, 680),
-                    background_color="#FAF9F7",
+                    background_color="#FFFFFF",
                     text_select=True,
                 )
 

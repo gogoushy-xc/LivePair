@@ -1,18 +1,18 @@
-# Livepair（照片整理 LP）
+# 归帧 · LivePair
 
 一个运行在 Windows 本机的离线照片与视频整理工具（Python + WebView2 + SQLite + 本机 Ollama）。
 
-换手机、多硬盘备份、微信存图攒了几年后，硬盘里通常混着相机照片、聊天截图、表情包、被拆散的实况照片和一堆重复副本。直接传云端有隐私顾虑，市面上的自动清理工具又容易误删。Livepair 全程本机运行、不联网上传，把精确去重、实况照片配对、照片分类和视频分类拆成 4 个独立模块，预览确认后再分批归档。
+换手机、多硬盘备份、微信存图攒了几年后，硬盘里通常混着相机照片、聊天截图、表情包、被拆散的实况照片和一堆重复副本。直接传云端有隐私顾虑，市面上的自动清理工具又容易误删。**归帧（LivePair）**全程本机运行、不联网上传，把精确去重、实况照片配对、照片分类和视频分类拆成 4 个独立模块，预览确认后再分批归档。
 
 <p align="center">
-  <img src="docs/screenshots/overview-dashboard.png" alt="Livepair 影像档案总览" width="100%" />
+  <img src="docs/screenshots/overview-dashboard.png" alt="归帧 LivePair 影像档案总览" width="100%" />
 </p>
 <p align="center">
   <sub>总览页：来源目录、归档目标与照片分类 / 动态照片 / 重复文件 / 视频分类四个模块的处理进度</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/photos-workspace.png" alt="Livepair 照片分类工作台" width="100%" />
+  <img src="docs/screenshots/photos-workspace.png" alt="归帧 LivePair 照片分类工作台" width="100%" />
 </p>
 <p align="center">
   <sub>照片分类工作台：按拍摄文件、截图、表情包等类别分组浏览与筛选</sub>
