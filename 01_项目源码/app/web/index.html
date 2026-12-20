@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>照片整理 LP</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="app studio-shell">
+  <!-- 左侧栏（支持 [ 折叠与拖拽归类） -->
+  <aside class="sidebar" id="appSidebar">
+    <div class="brand">
+      <span class="brand-mark">LP</span>
+      <div class="brand-meta">
+        <span>照片整理 LP</span>
+        <span class="brand-ver" id="appVer">v1.1</span>
+      </div>
+      <button class="btn btn-ghost btn-sq" onclick="toggleLeftSidebar()" title="收起侧边栏 ([)" aria-label="收起侧边栏">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="nav-wrap-rel" id="sidebarNavWrap">
+        <div class="nav-rail" id="navRail"></div>
+        <nav class="nav" id="mainNav">
+          <button class="nav-btn active" data-view="overview" onclick="goView('overview')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.5V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9.5"/></svg>
+            <span class="nav-label">概览</span>
+          </button>
+          <button class="nav-btn" data-view="photos" onclick="goView('photos')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m7.5 15 3.8-3.8 2.8 2.6 2.6-2.4 3.3 3.3"/><circle cx="9" cy="9.2" r="1.2"/></svg>
+            <span class="nav-label">照片</span>
+            <span class="nav-badge" id="nb-photos">0</span>
+          </button>
+          <button class="nav-btn" data-view="live" onclick="goView('live')">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+            <span class="nav-label">实况</span>
+            <span class="nav-badge" id="nb-live">0</span>
+          </button>
+          <button class="nav-btn" data-view="dups" onclick="goView('dups')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1.8"/><path d="M15.5 8.5V5.8A1.8 1.8 0 0 0 13.7 4H5.8A1.8 1.8 0 0 0 4 5.8v7.9a1.8 1.8 0 0 0 1.8 1.8h2.7"/></svg>
+            <span class="nav-label">重复项</span>
+            <span class="nav-badge" id="nb-dups">0</span>
+          </button>
+          <button class="nav-btn" data-view="videos" onclick="goView('videos')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="6" width="12.5" height="12" rx="2"/><path d="m16 10 4.5-2.5v9L16 14"/></svg>
+            <span class="nav-label">视频</span>
+            <span class="nav-badge" id="nb-videos">0</span>
+          </button>
+        </nav>
+
+        <div class="nav-sec-head">
+          <span>照片分类</span>
+          <div style="display:flex;gap:2px">
+            <button class="nav-mini-btn" onclick="toggleInlineAddCat()" title="新增分类" aria-label="新增分类">+</button>
+            <button class="nav-mini-btn" onclick="openCategoryManager()" title="管理分类" aria-label="管理分类">
+              <svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M4.5 8h15M4.5 16h15"/><circle cx="9.2" cy="8" r="2.2" fill="var(--bg-sidebar)"/><circle cx="15.2" cy="16" r="2.2" fill="var(--bg-sidebar)"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="expand-box" id="addCatBox">
+          <div style="padding:2px 2px 6px"><input class="inline-inp" id="addCatInlineInp" placeholder="新分类名称" /></div>
+        </div>
+        <div id="sidebarCatList"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="ollama-pill" onclick="openDrawer('settings', 'ai')" title="管理本机 Ollama / 局域网 / LM Studio / 在线多模态模型接口">
+        <span class="status-dot muted" id="ollamaDot"></span>
+        <span id="ollamaText" style="overflow:hidden;text-overflow:ellipsis">检测模型中…</span>
+      </button>
+      <div class="sidebar-foot-row">
+        <button class="icon-btn" onclick="openDrawer('history')" style="flex:1">
+          <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M4.8 12.2a7.4 7.4 0 1 0 2.1-5.2L4.6 9.1"/><path d="M4.5 5.4v3.8h3.8"/><path d="M12.1 8.4v3.8l2.6 1.7"/></svg>
+          <span>记录</span>
+          <span class="undo-dot" id="undoDot" style="display:none"></span>
+        </button>
+        <button class="icon-btn" onclick="openDrawer('settings', 'dirs')" style="flex:1">
+          <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M4.5 8h15M4.5 16h15"/><circle cx="9.2" cy="8" r="2.2" fill="var(--bg-sidebar)"/><circle cx="15.2" cy="16" r="2.2" fill="var(--bg-sidebar)"/></svg>
+          <span>设置</span>
+        </button>
+        <button class="icon-btn btn-sq" id="themeToggleBtn" onclick="toggleTheme()" title="深浅外观">
+          <span id="themeToggleText" style="display:inline-flex;align-items:center;justify-content:center">
+            <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5Z"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右侧主工作区 -->
+  <div class="workspace">
+    <button class="btn btn-ghost btn-sq sidebar-reopen-btn" id="btnShowLeft" onclick="toggleLeftSidebar()" title="展开侧边栏 ([)">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+    </button>
+
+    <!-- 全局后台主任务进度条 -->
+    <div class="task-banner" id="taskBanner">
+      <strong id="tbTitle">处理中…</strong>
+      <div class="tb-track"><div class="tb-fill" id="tbFill" style="width:0%"></div></div>
+      <span id="tbPct" style="font-family:var(--font-mono);font-variant-numeric:tabular-nums">0%</span>
+      <span class="tb-note" id="tbNote"></span>
+      <button class="tb-stop" onclick="stopMainTask()">停止</button>
+    </div>
+
+    <main class="main">
+
+    <!-- ==================== 视图 1：总览（去后台化清单布局） ==================== -->
+    <section class="view active" id="view-overview">
+      <div class="scroll-area">
+        <div class="overview-wrap">
+          <div class="unfinished-card" id="unfinishedCard">
+            <span id="unfinishedText">上次有未完成的搬动批次</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sm btn-primary" onclick="resumeUnfinished()">继续没做完的</button>
+              <button class="btn btn-sm btn-danger" onclick="rollbackUnfinished()">回滚这一批</button>
+            </div>
+          </div>
+
+          <div class="progress-hero">
+            <div class="ph-top">
+              <div>
+                <div class="ph-title">影像档案总览</div>
+                <div class="ph-sub" id="ovSub">添加来源文件夹并扫描；扫描与审核都不动原件，重复默认进回收站。</div>
+              </div>
+              <div style="text-align:right">
+                <div class="ph-big" id="ovPct">0%</div>
+                <div class="ph-sub" id="ovRemain">已整理 0 个</div>
+              </div>
+            </div>
+            <div class="multi-bar">
+              <div class="mb-done" id="barDone" style="width:0%"></div>
+              <div class="mb-ready" id="barReady" style="width:0%"></div>
+              <div class="mb-wait" id="barWait" style="width:100%"></div>
+            </div>
+            <div class="legend">
+              <span class="lg-item"><span class="lg-dot" style="background:var(--green)"></span>已搬离原文件夹 <strong id="lgDone">0</strong></span>
+              <span class="lg-item"><span class="lg-dot" style="background:var(--charcoal)"></span>已识别可归位 <strong id="lgReady">0</strong></span>
+              <span class="lg-item"><span class="lg-dot" style="background:var(--dim)"></span>待确认 / 未分析 <strong id="lgWait">0</strong></span>
+              <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="openCategoryManager()">分类管理</button>
+                <button class="btn btn-sm" onclick="openLoadCacheModal()">加载历史缓存</button>
+                <button class="btn btn-sm btn-ghost" onclick="openResetModal()">重新开始</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="path-strip">
+            <div class="path-col">
+              <div class="path-kicker">来源目录</div>
+              <div class="src-chips" id="srcChips"></div>
+            </div>
+            <div class="path-arrow">→</div>
+            <div class="path-col" style="max-width:340px">
+              <div class="path-kicker">归档目录</div>
+              <div class="target-box">
+                <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="ovTarget">尚未设置</span>
+                <span style="color:var(--green);font-weight:500;white-space:nowrap;font-family:var(--font-mono);font-size:11px" id="ovFree"></span>
+                <button class="btn btn-sm" onclick="pickTargetDir()">选择</button>
+              </div>
+            </div>
+            <div class="scan-box">
+              <div style="display:flex;gap:6px;align-items:center">
+                <button class="btn btn-sm btn-ghost" id="scanOnlyBtn" onclick="startScanOnly()" title="仅扫描新增或变动文件，不重跑去重和 AI">仅扫变动</button>
+                <button class="btn btn-primary" id="scanBtn" onclick="startScan()">扫描更新</button>
+              </div>
+              <label class="chk-inline">
+                <input type="checkbox" id="scanWithAi"> 扫完顺带跑 AI 识别
+              </label>
+            </div>
+          </div>
+
+          <div class="action-list">
+            <div class="action-list-head">
+              <span>待处理工作区</span>
+              <span>点击任意一行进入对应画布</span>
+            </div>
+
+            <div class="action-row" onclick="goView('photos')">
+              <div class="ar-name">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m7.5 15 3.8-3.8 2.8 2.6 2.6-2.4 3.3 3.3"/></svg>
+                <span>照片分类</span>
+              </div>
+              <div class="ar-meta">
+                <div class="ar-sub" id="mc-photos-sub">已分类可搬 0 张</div>
+                <div class="ar-desc">自定义分类、空格速览与拖入归类，相机 EXIF 零成本秒判</div>
+              </div>
+              <div class="ar-stat">
+                <span class="ar-num" id="mc-photos-wait">0</span><span class="ar-unit">张待确认</span>
+              </div>
+              <div class="ar-ops">
+                <button class="btn btn-sm" onclick="event.stopPropagation();goView('photos');startPhotoAi('unconfirmed')">AI 识别待确认</button>
+                <span class="ar-go">→</span>
+              </div>
+            </div>
+
+            <div class="action-row" onclick="goView('live')">
+              <div class="ar-name">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>
+                <span>动态照片</span>
+              </div>
+              <div class="ar-meta">
+                <div class="ar-sub" id="mc-live-sub">确信 0 组 · 需核对 0 组</div>
+                <div class="ar-desc">苹果、vivo 双文件与安卓单文件动图统一配对，成对归档不拆散</div>
+              </div>
+              <div class="ar-stat">
+                <span class="ar-num" id="mc-live">0</span><span class="ar-unit">组待处理</span>
+              </div>
+              <div class="ar-ops">
+                <button class="btn btn-sm" onclick="event.stopPropagation();startPairOnly()">重跑配对</button>
+                <span class="ar-go">→</span>
+              </div>
+            </div>
+
+            <div class="action-row" onclick="goView('dups')">
+              <div class="ar-name">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1.8"/><path d="M15.5 8.5V5.8A1.8 1.8 0 0 0 13.7 4H5.8A1.8 1.8 0 0 0 4 5.8v7.9a1.8 1.8 0 0 0 1.8 1.8h2.7"/></svg>
+                <span>重复文件</span>
+              </div>
+              <div class="ar-meta">
+                <div class="ar-sub"><span id="mc-dups-sub">照片 0 组 · 视频 0 组</span> · <span id="mc-dups-size" style="color:var(--green);font-weight:500">可释放 0 B</span></div>
+                <div class="ar-desc">照片与视频字节级精确去重，左右对比留谁删谁，默认进回收站</div>
+              </div>
+              <div class="ar-stat">
+                <span class="ar-num" id="mc-dups">0</span><span class="ar-unit">组重复</span>
+              </div>
+              <div class="ar-ops">
+                <button class="btn btn-sm" onclick="event.stopPropagation();startDedupeOnly()">重新去重</button>
+                <span class="ar-go">→</span>
+              </div>
+            </div>
+
+            <div class="action-row" onclick="goView('videos')">
+              <div class="ar-name">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="6" width="12.5" height="12" rx="2"/><path d="m16 10 4.5-2.5v9L16 14"/></svg>
+                <span>视频分类</span>
+              </div>
+              <div class="ar-meta">
+                <div class="ar-sub" id="mc-videos-sub">已分类可搬 0 个</div>
+                <div class="ar-desc">自动排除实况视频，三帧拼图识别拍摄、录屏、短视频与其他</div>
+              </div>
+              <div class="ar-stat">
+                <span class="ar-num" id="mc-videos-wait">0</span><span class="ar-unit">个未分析</span>
+              </div>
+              <div class="ar-ops">
+                <button class="btn btn-sm" onclick="event.stopPropagation();goView('videos');startVideoAi('pending')">AI 分析视频</button>
+                <span class="ar-go">→</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="trustee-bar">
+            <div>
+              <div class="t-title">一键归档当前可靠项</div>
+              <div class="t-sub">仅处理明确勾选范围，动文件前先预览目录树，每批皆可随时撤回。</div>
+            </div>
+            <button class="btn-inv" onclick="openOneClickModal()">一键归档</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：重复文件 ==================== -->
+    <section class="view" id="view-dups">
+      <div class="subbar">
+        <div class="subbar-row">
+          <div class="pills" id="dupKindPills">
+            <button class="pill active" data-kind="all" onclick="setDupFilter('all', this)">全部 <span class="pill-cnt" id="dc-all">0</span></button>
+            <button class="pill" data-kind="photo" onclick="setDupFilter('photo', this)">照片 <span class="pill-cnt" id="dc-photo">0</span></button>
+            <button class="pill" data-kind="video" onclick="setDupFilter('video', this)">视频 <span class="pill-cnt" id="dc-video">0</span></button>
+          </div>
+          <input class="search-input" id="dupSearch" placeholder="搜索文件名或路径…" oninput="debouncedLoadDups()">
+          <select class="select-sm" id="dupSort" onchange="loadDups(1)">
+            <option value="size">按可释放大小</option>
+            <option value="name">按文件名</option>
+          </select>
+          <div class="subbar-actions">
+            <button class="btn btn-sm" onclick="startDedupeOnly()">
+              <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5.3"/><path d="M20 4v7h-7"/></svg>
+              <span>重新去重</span>
+            </button>
+            <button class="btn btn-sm" onclick="toggleAllDups()" id="dupAllBtn">全选当前筛选</button>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-area">
+        <div class="dup-list" id="dupList"></div>
+        <div class="pager" id="dupPager"></div>
+      </div>
+      <div class="batch-pill" id="dupBatchPill">
+        <span class="batch-count" id="dupDockInfo">已选 0 组</span>
+        <div class="batch-sep"></div>
+        <button class="batch-chip primary" id="dupExecBtn" disabled onclick="openDupConfirm()">移入回收站</button>
+        <button class="batch-chip" id="dupClearSel" onclick="clearDupSel()" title="取消选择 (Esc)" style="padding:0 7px">✕</button>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：动态照片 ==================== -->
+    <section class="view" id="view-live">
+      <div class="subbar">
+        <div class="subbar-row">
+          <div class="pills" id="liveTierPills">
+            <button class="pill active" data-tier="certain" onclick="setLiveTier('certain', this)">百分百确信 <span class="pill-cnt" id="lc-certain">0</span></button>
+            <button class="pill" data-tier="strong" onclick="setLiveTier('strong', this)">证据充分 <span class="pill-cnt" id="lc-strong">0</span></button>
+            <button class="pill" data-tier="possible" onclick="setLiveTier('possible', this)">可能是一对 <span class="pill-cnt" id="lc-possible">0</span></button>
+            <button class="pill" data-tier="conflict" onclick="setLiveTier('conflict', this)">有冲突 <span class="pill-cnt" id="lc-conflict">0</span></button>
+          </div>
+          <input class="search-input" id="liveSearch" placeholder="搜索文件名…" title="搜索照片或视频文件名" oninput="debouncedLoadLive()">
+          <div class="subbar-actions">
+            <button class="btn btn-sm" id="liveDarkroomBtn" onclick="toggleLiveDarkroom()">
+              <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              <span>双栏快审</span>
+            </button>
+            <button class="btn btn-sm" onclick="startPairOnly()">
+              <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5.3"/><path d="M20 4v7h-7"/></svg>
+              <span>重新配对</span>
+            </button>
+            <button class="btn btn-sm" onclick="toggleAllLive()" id="liveAllBtn">全选当前档</button>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-area">
+        <div class="warn-banner" id="liveWarn" style="display:none"></div>
+        <div class="live-list" id="liveList"></div>
+        <div class="pager" id="livePager"></div>
+      </div>
+      <div class="batch-pill" id="liveBatchPill">
+        <span class="batch-count" id="liveDockInfo">已选 0 组</span>
+        <div class="batch-sep"></div>
+        <button class="batch-chip" id="liveSplitBtn" disabled onclick="splitSelectedLive()">不是一对（拆开）</button>
+        <button class="batch-chip" id="liveSkipBtn" disabled onclick="skipSelectedLive()">跳过</button>
+        <button class="batch-chip primary" id="liveMoveBtn" disabled onclick="openLiveMoveModal()">搬进实况目录</button>
+        <button class="batch-chip" id="liveClearSel" onclick="clearLiveSel()" title="取消选择 (Esc)" style="padding:0 7px">✕</button>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：照片分类（单行 44px 顶栏 + 动态检查器） ==================== -->
+    <section class="view" id="view-photos">
+      <div class="photos-topbar">
+        <input class="search-input" id="photoSearch" placeholder="搜索照片…" title="搜索照片 (Ctrl+K)" oninput="debouncedLoadPhotos()">
+
+        <!-- 多维精筛收纳浮层 -->
+        <div class="filter-wrap" id="photoFilterWrap">
+          <button class="btn btn-sm" id="photoFilterBtn" onclick="togglePhotoFilterPop(event)">
+            <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span>筛选</span>
+            <span class="filter-badge" id="photoFilterCount">0</span>
+          </button>
+          <div class="filter-pop" id="photoFilterPop" onclick="event.stopPropagation()">
+            <div class="filter-pop-title">
+              <span>多维精筛</span>
+              <button class="btn btn-ghost btn-sm" id="photoFacetReset" style="display:none;height:22px;padding:0 6px" onclick="resetPhotoFacets()">清除</button>
+            </div>
+            <div class="filter-row">
+              <label for="photoYearSel">拍摄年份</label>
+              <select class="select-sm facet-sel" id="photoYearSel" onchange="setPhotoFacet('year', this.value)">
+                <option value="">全部年份</option>
+              </select>
+            </div>
+            <div class="filter-row">
+              <label for="photoDeviceSel">拍摄设备</label>
+              <select class="select-sm facet-sel" id="photoDeviceSel" onchange="setPhotoFacet('device', this.value)">
+                <option value="">全部设备</option>
+              </select>
+            </div>
+            <div class="filter-row">
+              <label for="photoExtSel">文件格式</label>
+              <select class="select-sm facet-sel" id="photoExtSel" onchange="setPhotoFacet('ext', this.value)">
+                <option value="">全部格式</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="zoom-control" title="实时缩放缩略图尺寸">
+          <input type="range" class="zoom-slider" id="photoZoomSlider" min="132" max="290" value="192" oninput="setPhotoThumbSize(this.value)">
+        </div>
+        <select class="select-sm" id="photoSort" onchange="loadPhotos(1)">
+          <option value="taken">按拍摄时间</option>
+          <option value="size">按大小</option>
+          <option value="conf">按置信度</option>
+          <option value="dims">按分辨率</option>
+          <option value="label">按分类</option>
+          <option value="name">按文件名</option>
+        </select>
+        <button class="btn btn-sm" id="photoOrderBtn" onclick="togglePhotoOrder()">↓ 降序</button>
+        <button class="btn btn-sm" id="clusterToggleBtn" onclick="toggleClusterMode()" title="按目录与尺寸聚组批量标注待确认">聚组</button>
+        <div class="seg-ctrl">
+          <button class="seg-btn active" id="pvGridBtn" onclick="setPhotoMode('grid')">网格</button>
+          <button class="seg-btn" id="pvTableBtn" onclick="setPhotoMode('table')">表格</button>
+        </div>
+        <div class="col-wrap" id="photoColWrap" style="display:none">
+          <button class="btn btn-sm" onclick="toggleColMenu(event)">列 ▾</button>
+          <div class="col-pop" id="photoColPop"></div>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <!-- 隐藏兼容 select，供任务/向导同步 -->
+        <select id="photoModelSel" style="display:none" onchange="switchModelQuick(this.value)"></select>
+
+        <button class="btn btn-sm" id="photoSelectBtn" onclick="togglePhotoSelectMenu(event)">选择 ▾</button>
+        <button class="btn btn-primary btn-sm" id="photoAiBtn" onclick="togglePhotoAiMenu(event)">智能分类 ▾</button>
+        <button class="btn btn-ghost btn-sq" id="btnToggleInspector" onclick="toggleInspector()" title="收起/展开右侧检查器 (])" aria-label="收起或展开右侧检查器">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+        </button>
+      </div>
+
+      <!-- 30px 非遮挡 AI 进度条 -->
+      <div class="ai-bar" id="photoAiBar">
+        <strong id="aiStatusText">AI 识别中…</strong>
+        <div class="ai-track"><div class="ai-fill" id="aiFill" style="width:0%"></div></div>
+        <span id="aiCountText" style="font-family:var(--font-mono);font-variant-numeric:tabular-nums">0 / 0</span>
+        <button class="btn btn-sm" id="aiRefreshBtn" style="display:none" onclick="applyPendingPhotoRefresh()">刷新本批</button>
+        <button class="btn btn-sm" id="aiBatchBtn" style="display:none" onclick="toggleBatchOnly()">只看刚跑完的一批</button>
+        <button class="btn btn-sm" id="aiPauseBtn" onclick="togglePauseAi()">暂停</button>
+        <button class="btn btn-ghost btn-sm" onclick="stopAi()">停止</button>
+      </div>
+
+      <!-- 中间画布 + 右侧检查器 -->
+      <div class="photos-studio-body">
+        <div class="photos-canvas-col">
+          <div class="scroll-area" id="photoCanvasScroll">
+            <div id="photoBody"></div>
+            <div class="pager" id="photoPager"></div>
+          </div>
+
+          <!-- 悬浮批量操作栏 -->
+          <div class="batch-pill" id="photoBatchPill">
+            <span class="batch-count" id="photoDockInfo">已选 0 张</span>
+            <span class="batch-cross-tag" id="photoCrossTag" style="display:none">含跨页</span>
+            <div class="batch-sep"></div>
+            <div id="photoQuickCats" style="display:flex;gap:5px;overflow-x:auto"></div>
+            <div class="batch-sep"></div>
+            <button class="batch-chip" id="photoAiSelBtn" onclick="startPhotoAi('selected')">AI 重判</button>
+            <button class="batch-chip primary" id="photoMoveBtn" onclick="openPhotoMoveModal()">搬进对应目录</button>
+            <button class="batch-chip" id="photoClearSel" onclick="clearPhotoSel()" title="取消选择 (Esc)" style="padding:0 7px">✕</button>
+          </div>
+        </div>
+
+        <aside class="photo-inspector collapsed" id="photoInspector"></aside>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 5：视频 ==================== -->
+    <section class="view" id="view-videos">
+      <div class="subbar">
+        <div class="subbar-row video-subbar-row">
+          <div class="pills" id="videoCatPills">
+            <button class="pill active" data-cat="all" onclick="setVideoCat('all', this)">全部 <span class="pill-cnt" id="vc-all">0</span></button>
+            <button class="pill" data-cat="unlabeled" onclick="setVideoCat('unlabeled', this)">未分析 <span class="pill-cnt" id="vc-unlabeled">0</span></button>
+            <button class="pill" data-cat="video_shot" onclick="setVideoCat('video_shot', this)">拍摄 <span class="pill-cnt" id="vc-video_shot">0</span></button>
+            <button class="pill" data-cat="video_screen" onclick="setVideoCat('video_screen', this)">录屏 <span class="pill-cnt" id="vc-video_screen">0</span></button>
+            <button class="pill" data-cat="video_short" onclick="setVideoCat('video_short', this)">短视频 <span class="pill-cnt" id="vc-video_short">0</span></button>
+            <button class="pill" data-cat="video_other" onclick="setVideoCat('video_other', this)">其他 <span class="pill-cnt" id="vc-video_other">0</span></button>
+          </div>
+          <input class="search-input" id="videoSearch" placeholder="搜索视频…" title="搜索视频文件名或路径" oninput="debouncedLoadVideos()">
+          <select class="select-sm" id="videoSort" onchange="loadVideos(1)">
+            <option value="duration">按时长</option>
+            <option value="taken">按拍摄时间</option>
+            <option value="size">按大小</option>
+            <option value="name">按文件名</option>
+          </select>
+          <div class="seg-ctrl">
+            <button class="seg-btn active" id="vvGridBtn" onclick="setVideoMode('grid')">网格</button>
+            <button class="seg-btn" id="vvTableBtn" onclick="setVideoMode('table')">表格</button>
+          </div>
+          <div class="subbar-actions">
+            <select id="videoModelSel" style="display:none" onchange="switchModelQuick(this.value)"></select>
+            <button class="btn btn-sm" onclick="toggleAllVideos()" id="videoAllBtn">全选</button>
+            <button class="btn btn-primary btn-sm" id="videoAiBtn" onclick="startVideoAi('pending')">
+              <svg class="ico" style="width:12px;height:12px" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+              <span>AI 抽帧分析</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-bar" id="videoAiBar">
+        <strong id="vAiStatusText">视频 AI 分析中…</strong>
+        <div class="ai-track"><div class="ai-fill" id="vAiFill" style="width:0%"></div></div>
+        <span id="vAiCountText" style="font-family:var(--font-mono);font-variant-numeric:tabular-nums">0 / 0</span>
+        <button class="btn btn-sm" id="vAiPauseBtn" onclick="togglePauseAi()">暂停</button>
+        <button class="btn btn-ghost btn-sm" onclick="stopAi()">停止</button>
+      </div>
+
+      <div class="scroll-area">
+        <div id="videoBody"></div>
+        <div class="pager" id="videoPager"></div>
+      </div>
+
+      <div class="batch-pill" id="videoBatchPill">
+        <span class="batch-count" id="videoDockInfo">已选 0 个</span>
+        <div class="batch-sep"></div>
+        <div id="videoQuickCats" style="display:flex;gap:5px;overflow-x:auto">
+          <button class="batch-chip" disabled onclick="relabelVideos('video_shot')">拍摄视频</button>
+          <button class="batch-chip" disabled onclick="relabelVideos('video_screen')">录屏</button>
+          <button class="batch-chip" disabled onclick="relabelVideos('video_short')">短视频</button>
+          <button class="batch-chip" disabled onclick="relabelVideos('video_other')">其他视频</button>
+        </div>
+        <div class="batch-sep"></div>
+        <button class="batch-chip" id="videoAiSelBtn" disabled onclick="startVideoAi('selected')">AI 重判</button>
+        <button class="batch-chip primary" id="videoMoveBtn" disabled onclick="openVideoMoveModal()">归位到 视频\</button>
+        <button class="batch-chip" id="videoClearSel" onclick="clearVideoSel()" title="取消选择 (Esc)" style="padding:0 7px">✕</button>
+      </div>
+    </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- 框选与拖拽层 -->
+<div class="marquee-box" id="marqueeBox"></div>
+<div class="drag-ghost" id="dragGhost"></div>
+<div class="hud-flash" id="hudFlash"></div>
+
+<!-- 悬浮菜单：AI 识别 / 3 档选择 / 右键菜单 -->
+<div class="popover-menu" id="photoAiMenu"></div>
+<div class="popover-menu" id="photoSelectMenu"></div>
+<div class="popover-menu" id="photoContextMenu"></div>
+
+<!-- 遮罩与右侧抽屉 -->
+<div class="backdrop" id="drawerMask" onclick="closeDrawers()"></div>
+
+<aside class="drawer" id="drawer-history" role="dialog" aria-modal="true" aria-label="搬动历史与撤回">
+  <div class="drawer-head">
+    <div class="drawer-title">搬动历史与撤回</div>
+    <button class="btn btn-ghost btn-sm" onclick="closeDrawers()">关闭</button>
+  </div>
+  <div class="drawer-body" id="historyBody"></div>
+</aside>
+
+<aside class="drawer" id="drawer-settings" role="dialog" aria-modal="true" aria-label="设置">
+  <div class="drawer-head">
+    <div class="drawer-title">设置</div>
+    <button class="btn btn-ghost btn-sm" onclick="closeDrawers()">关闭</button>
+  </div>
+  <div class="drawer-body">
+    <div class="set-tabs" id="settingTabs">
+      <button class="pill active" data-tab="dirs" onclick="setSettingTab('dirs', this)">目录与安全</button>
+      <button class="pill" data-tab="ai" onclick="setSettingTab('ai', this)">视觉模型</button>
+      <button class="pill" data-tab="naming" onclick="setSettingTab('naming', this)">命名与结构</button>
+      <button class="pill" data-tab="cache" onclick="setSettingTab('cache', this)">缓存维护</button>
+    </div>
+    <div id="settingContent"></div>
+  </div>
+</aside>
+
+<!-- 统一弹窗（预览 / 分类管理 / 异常文件 / 灯箱） -->
+<div class="backdrop" id="modalMask" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-label="对话框"></div>
+</div>
+
+<div class="cmd-mask" id="cmdMask" onclick="if(event.target===this) closeCmdPalette()">
+  <div class="cmd-box" role="dialog" aria-modal="true" aria-label="快捷命令面板">
+    <div style="height:42px;padding:0 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px">
+      <svg class="ico" style="width:14px;height:14px;color:var(--dim)" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="cmdInp" style="flex:1;background:transparent;border:none;outline:none;font-size:13px" placeholder="查找页面、分类或快捷操作" />
+      <span class="cmd-kbd">Esc</span>
+    </div>
+    <div id="cmdList" style="padding:6px;max-height:260px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script defer src="/js/core.js"></script>
+<script defer src="/js/tasks.js"></script>
+<script defer src="/js/overview.js"></script>
+<script defer src="/js/dups.js"></script>
+<script defer src="/js/live.js"></script>
+<script defer src="/js/photos.js"></script>
+<script defer src="/js/videos.js"></script>
+<script defer src="/js/modals.js"></script>
+<script defer src="/js/ollama_wizard.js"></script>
+<script defer src="/js/main.js"></script>
+</body>
+</html>

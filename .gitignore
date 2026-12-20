@@ -1,0 +1,77 @@
+# === 大体积绿色运行包与构建产物 ===
+02_运行包/
+dist/
+build/
+*.spec
+*.exe
+*.dll
+*.pyd
+*.so
+
+# === 大体积第三方二进制工具（ffmpeg / ffprobe / exiftool 等，单文件超 100MB） ===
+01_项目源码/tools/
+tools/
+
+# === 私人对话记录与本地验证截图（含私人项目上下文，禁止上传） ===
+04_对话与记录/
+03_验证证据/
+01_项目源码/.probe/
+.probe/
+01_项目源码/tests/_diag/
+01_项目源码/tests/fixtures/
+
+# === 本地运行数据、缓存、数据库与日志 ===
+data/
+backups/
+logs/
+cache/
+models/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+portable.flag
+
+# === Python / Node / 虚拟环境与编译缓存 ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+node_modules/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# === 敏感配置、密钥与系统杂项 ===
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.codebuddy/
+
+# === 内部交接文档、历史原型与本地发布脚本（不纳入公开仓库） ===
+00_先读我.md
+HANDOVER.md
+SHA256SUMS.txt
+交接清单.txt
+给接手Agent的第一句话.txt
+01_项目源码/README_交接布局.md
+01_项目源码/docs/handover.md
+01_项目源码/docs/prototype/
+05_环境与依赖/本机环境.md
+05_环境与依赖/重建环境.md
+redlines.json
+release.ps1

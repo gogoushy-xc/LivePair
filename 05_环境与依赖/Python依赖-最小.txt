@@ -1,0 +1,6 @@
+# Livepair v3 精简运行时依赖（已移除 PyQt6，桌面壳改用系统自带 WebView2）
+pywebview>=5.3
+Pillow>=11.0
+pillow-heif>=1.0
+numpy>=2.0
+opencv-python-headless>=4.10

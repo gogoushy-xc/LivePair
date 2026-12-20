@@ -1,0 +1,13 @@
+{
+  "name": "livepair-tooling",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "prepare": "lefthook install",
+    "smoke:ui": "node scripts/smoke_ui.mjs"
+  },
+  "devDependencies": {
+    "lefthook": "^2.3.2",
+    "playwright": "^1.52.0"
+  }
+}
